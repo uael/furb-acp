@@ -4,7 +4,7 @@
 
 | Question | Decision | Weight, and the strongest other |
 |---|---|---|
-| An image that a person pastes in the editor | `editor.py` puts it into `images` of the home of furb, and the words hold `![name](path)`, which the kit `images` shows to the model. Without that kit the editor hears that furb takes none | 88. The image as a file and a word to look at it (45): a reply more, and a kit that is off by default |
+| An image that a person pastes in the editor | `editor.py` puts it into `images` of the home of furb, and the words hold `![name](path)`, which the kit `images` shows to the model. Without that kit the editor hears that furb takes none | 88. The image as a file and a word to look at it (45): a reply more |
 | The effort of the model | A choice of its own beside the model, of the category `thought_level`, from the efforts that the provider names | 90. Each model once for each effort in one list (35): five times as many rows |
 | A session that the editor deletes | It goes with its log into the trash of the system, by the line `remove` | 84. Hidden from the list alone (55): he believes that it is gone |
 | An agent that is paused, or that misses something outside, such as a model | It is told once as a message, with the command that ends it, and the request ends (`settles`), since many editors send nothing while one is open | 87. A question with one answer (40): a form that nobody can fill in, since what is missing ends it. The request stays open (30): he cannot type the command |

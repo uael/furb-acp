@@ -14,7 +14,7 @@ Try this first: `/model acp/codex`, then ask something. Codex answers here, with
 
 - What you open there is a session of furb, also in its window, and goes on when the editor is closed.
 - You see each command and change, what the model thinks and how full its context is.
-- You choose the model and its effort, open older sessions, delete one, and send files, commands such as `/compact`, and images once the kit `images` is on.
+- You choose the model and its effort, open older sessions, delete one, and send files, commands such as `/compact`, and images.
 - A question with a few answers is a card. Any other is a message, which your next words answer.
 - The MCP servers of the editor count in that session by the kit `mcp`.
 
