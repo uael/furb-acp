@@ -1,21 +1,37 @@
-# Editors and other agents, a kit of [furb](https://github.com/uael/furb2)
+# Editors
 
-It speaks the [Agent Client Protocol](https://agentclientprotocol.com), in both ways.
+Lets you use furb inside Zed and other editors. It speaks the Agent Client Protocol, and also lets another coding agent answer in furb, such as Codex.
 
-To begin, type `/install uael/furb-acp`.
+It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
-Try this first: `/model acp/codex`, then ask something. Codex answers here, with its own sign-in.
-
-**furb in your editor.** `editor.py` is its agent, in Zed so:
-
-```json
-{"agent_servers": {"furb": {"type": "custom", "command": "python3", "args": ["/Users/you/.furb/home/kits/acp/editor.py"]}}}
+```
+/install acp
 ```
 
-- What you open there is a session of furb, also in its window, and goes on when the editor is closed.
-- You see each command and change, what the model thinks and how full its context is.
-- You choose the model and its effort, open older sessions, delete one, and send files, commands such as `/compact`, and images.
-- A question with a few answers is a card. Any other is a message, which your next words answer.
-- The MCP servers of the editor count in that session by the kit `mcp`.
+## Let another agent answer in furb
 
-**Another agent in furb.** `/model acp/codex` lets the agent of another maker answer: claude, codex, copilot, cursor, gemini, goose, kimi, opencode and qwen, or one of yours by `kits.acp.agents`. It works in your folder with its own tools and sign-in, and its last message is its answer. `acp/opencode/<name>` takes one of its models.
+Type `/model acp/codex`, then ask something. Codex works in your folder with its own tools and its own sign-in, and its last message is the answer that you see.
+
+`/model` lists the agents that you have. It knows `claude`, `codex`, `copilot`, `cursor`, `gemini`, `goose`, `kimi`, `opencode` and `qwen`. If one of them offers several models, add a slash and the model: `/model acp/opencode/<model>`.
+
+## Use furb in your editor
+
+Add furb to the settings of your editor. In Zed:
+
+```json
+{"agent_servers": {"furb": {
+  "type": "custom",
+  "command": "python3",
+  "args": ["/Users/you/.furb/home/kits/acp/editor.py"]
+}}}
+```
+
+You choose the model there, send files and images, answer questions, open older sessions and type commands such as `/compact`. Each conversation is a session of furb, so you can open it in the window as well, and it goes on when you close the editor.
+
+## Limits
+
+- When another agent asks for permission to run or change something, furb says yes.
+- `claude`, `codex`, `copilot`, `gemini` and `qwen` also need Node.js, because `npx` downloads their adapter the first time.
+- furb doesn't know what another agent costs.
+- If the editor can't find furb, add `"env": {"FURB": "/path/to/furb"}` next to `args`.
+- For the MCP servers of your editor you also need the kit [mcp](https://github.com/uael/furb-mcp).

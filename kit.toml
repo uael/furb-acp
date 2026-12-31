@@ -1,6 +1,6 @@
-title = "Editors and other agents"
-about = "An editor that speaks the Agent Client Protocol, as Zed, drives furb, and the agent of another maker is a model: acp/codex, or acp/opencode/<its model>."
-size = { tokens = 11000, why = "both ends of one protocol: furb inside of an editor, and the agent of another maker as a model" }
+title = "Editors"
+about = "Lets you use furb inside Zed and other editors. It speaks the Agent Client Protocol, and also lets another coding agent answer in furb, such as Codex."
+size = { tokens = 11400, why = "both ends of one protocol, furb inside of an editor and the agent of another maker as a model, with its page for people" }
 
 [provider]
 models = ["acp/*"]

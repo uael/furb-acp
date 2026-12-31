@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["pyte", "python-minifier", "agent-client-protocol"]
+# dependencies = ["pyte", "agent-client-protocol"]
 # ///
 """The stories of acp, each with its planted fault."""
 import pathlib, sys
@@ -20,6 +20,12 @@ see he sets the model and its effort
 see he opens it again, and deletes it
 read [image 
 """.replace("PYTHON", sys.executable), ('if n is not None: furb.say("answer"', 'if None: furb.say("answer"')),
+  "any-client.own": (r"""acp real 2 | An agent of his own that npx begins stands in the list
+$ printf '#!/bin/sh\n' > ../npx; chmod +x ../npx; echo '{"settings": {"agents": {"mine": "npx -y mine"}}}' | PATH="$(cd ..; pwd):$PATH" python3 -B $FURB_HOME/kits/acp/models.py models
+see acp/mine": {"model": "another""", (" and name not in own", "")),
+  "any-client.lost": (r"""acp real 2 | An editor that finds no furb says what to set
+$ FURB=../none python3 -B $FURB_HOME/kits/acp/editor.py < /dev/null 2>&1; true
+see does not find furb""", ("except OSError: sys.exit('This", "except KeyError: sys.exit('This")),
   "any-client.agents": ("""acp window 9 | An agent of another maker answers in a session, works there with its own tools, and remembers
 do {"do": "set", "name": "kits.acp.agents", "value": {"painter": "PYTHON -B HERE/client.py agent"}, "place": "person"}
 run me.model = "acp/painter"
@@ -31,5 +37,6 @@ see/20 Done
 gone Let me look
 $ furb ask main "How often?" --type int
 see 2
+holds grep '"waits": ""' ../h/sessions/*/jobs/reply*/out
 """.replace("PYTHON", sys.executable).replace("HERE", str(here)), ('**agent.call(way,', '**agent.call("none",')),
 })

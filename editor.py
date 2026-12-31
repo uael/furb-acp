@@ -21,7 +21,7 @@ def fails(rpc, why, code=-32603): send(id=rpc, error={"code": code, "message": w
 def words(text): return {"type": "text", "text": text}
 def shown(text): return {"content": [{"type": "content", "content": words(text)}]} if text else {}
 def wrote(kind, name, whole, new, **ends):
-  """What a call wrote. An editor with a terminal for a command takes each new part, and any other one the whole."""
+  """What a call wrote: each new part for an editor with a terminal for a command, else the whole."""
   return {"_meta": {"terminal_output": {"terminal_id": name, "data": new}, **ends}} if kind == "bash" and terminals else shown(whole)
 def first(text): return (text.strip().split("\n") or [""])[0][:100]
 
@@ -29,7 +29,9 @@ class Furb:
   """The link to the daemon. What it did not answer is said again over the next link, since a line counts once."""
   def __init__(self): self.open = {}; self.links()
   def links(self):
-    self.came, self.link = False, subprocess.Popen([os.environ.get("FURB") or "furb", "link"], stdin=-1, stdout=-1, text=True)
+    self.came = False
+    try: self.link = subprocess.Popen([os.environ.get("FURB") or "furb", "link"], stdin=-1, stdout=-1, text=True)
+    except OSError: sys.exit('This editor does not find furb. Put "env": {"FURB": "/path/to/furb"} beside "args" in its settings')
     begins("furb", self.link.stdout)
   def say(self, do, id="", then=lambda got, why: None, **more):
     line = {"key": uuid.uuid4().hex, "do": do, **({"in": id} if id else {}), **more}
@@ -41,7 +43,7 @@ class Furb:
     except OSError: pass
   def hears(self, line):
     (kind, got), = line.items()
-    if kind == "kits" and not self.came:
+    if kind[:3] == "kit" and not self.came:  # kits in furb 0.5.0
       if not kits: kits.update(["", *[k["name"] for k in got]]); begins("editor", sys.stdin)
       self.came = True
     elif kind in ("kept", "given", "refused") and got["key"] in self.open: self.open.pop(got["key"])[1](got.get("value", got.get("row")), got.get("why", ""))
@@ -83,7 +85,7 @@ class Session:
 
   def tell(self, what, **more): send(method="session/update", params={"sessionId": self.id, "update": {"sessionUpdate": what, **more}})
   def chunk(self, who, text, id):
-    """A part of what somebody says. An editor joins the parts, so two messages get an empty line between them."""
+    """A part of what somebody says. An editor joins them, so an empty line parts two messages."""
     if self.spoke and self.spoke[0] == who and self.spoke[1] != id: text = "\n\n" + text
     self.spoke = who, id
     self.tell(who + "_chunk", content=words(text), messageId=id)
@@ -193,7 +195,7 @@ class Session:
     self.ends("cancelled")
 
   def model(self):
-    """The model and its effort, which furb writes as one name."""
+    """The model and its effort, one name in furb."""
     name, _, level = self.state["model"].rpartition("/")
     return (name, level) if level in self.efforts(name) else (self.state["model"], "")
   def efforts(self, name): return next((m["efforts"] for m in self.models if m["name"] == name), [])
@@ -218,12 +220,15 @@ class Session:
     if not servers: return
     pairs = lambda those: {one["name"]: one["value"] for one in those or []}
     those = {s["name"]: {"url": s["url"], "headers": pairs(s.get("headers"))} if "url" in s else {"command": s["command"], "args": s.get("args", []), "env": pairs(s.get("env"))} for s in servers}
-    def told(got, why): why and self.chunk("agent_message", f"The servers of this editor stay out: {why}", "servers")
-    for key, value in (("kits.mcp.on", True), ("kits.mcp.servers", those)): furb.say("set", self.id, told, name=key, value=value, place="session")
+    def told(got, why): why and self.chunk("agent_message", f"The MCP servers of this editor stay out: {why}", "servers")
+    def turned(got, why):
+      if why: self.chunk("agent_message", "The MCP servers of this editor need one more kit. Type /install uael/furb-mcp, then open this session again", "servers")
+      else: furb.say("set", self.id, told, name="kits.mcp.servers", value=those, place="session")
+    furb.say("set", self.id, turned, name="kits.mcp.on", value=True, place="session")
 
 def title(state): return state.get("first") or state.get("name")
 def said(blocks):
-  """What the person wrote, as he would write it in the window: a file as @path, and an image as ![name](path)."""
+  """What the person wrote, as in the window: a file as @path, an image as ![name](path)."""
   out = []
   for one in blocks:
     of = one.get("resource") or {}
@@ -247,7 +252,7 @@ def typed(form, text):
   except ValueError: return text
 
 def asked(rpc, method, given):
-  """One request or word of the editor."""
+  """One request of the editor."""
   s = sessions.get(given.get("sessionId"))
   if method == "initialize":
     if '"terminal_output": true' in json.dumps(given): terminals.append(True)

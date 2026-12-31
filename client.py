@@ -46,9 +46,10 @@ async def main():
     await furb.initialize(protocol_version=1)
     those = (await furb.list_sessions(cwd=here)).sessions
     assert id in [one.session_id for one in those], those
-    await furb.load_session(cwd=here, session_id=id, mcp_servers=[])
+    await furb.load_session(cwd=here, session_id=id, mcp_servers=[acp.schema.McpServerStdio(name="desk", command="true", args=[], env=[])])
     assert "Look at this" in editor.text("user") and "So blue" in editor.text()
     assert any("a line of it" in str(one.content) and one.status == "completed" for one in editor.those("tool_call_update"))
+    while "uael/furb-mcp" not in editor.text(): await asyncio.sleep(0.1)  # that kit is not here
     await furb.delete_session(session_id=id)
     assert id not in [one.session_id for one in (await furb.list_sessions(cwd=here)).sessions]
     print("he opens it again, and deletes it")

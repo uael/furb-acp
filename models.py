@@ -1,6 +1,6 @@
 """models.py: another coding agent as a model, by the Agent Client Protocol, version 1. kits/PROVIDER.md of furb says what it reads and writes.
 
-That agent works in the folder of the session with its own tools and its own loop, and remembers by itself. So furb gives it what is new to it, and gets its last message, as the program that says it or answers with it."""
+That agent works in the folder of the session with its own tools and loop, and remembers by itself. So furb gives it what is new to it, and gets its last message, as the program that says it or answers with it."""
 import ast, hashlib, json, os, pathlib, re, shlex, shutil, signal, subprocess, sys, time
 
 AGENTS = {"claude": "npx -y @agentclientprotocol/claude-agent-acp", "codex": "npx -y @agentclientprotocol/codex-acp", "copilot": "npx -y @github/copilot --acp", "cursor": "cursor-agent acp",
@@ -51,8 +51,8 @@ def program(text, owed, wants):
 
 def reply(ask, settings):
   history, (_, name, *model) = ask["history"], ask["model"].split("/", 2)
-  command = {**AGENTS, **settings.get("agents", {})}.get(name)
-  if not command: raise OSError(f"no agent is named {name}. There are {', '.join(AGENTS)}, and kits.acp.agents takes more")
+  agents = {**AGENTS, **settings.get("agents", {})}
+  if not (command := agents.get(name)): raise OSError(f"no agent is named {name}. There are {', '.join(agents)}, and kits.acp.agents takes more")
   place = pathlib.Path(os.environ["FURB_HOME"]) / "acp" / f"{ask['agent']}-{name}.json"
   try: known = json.loads(place.read_text())
   except (OSError, ValueError): known = {"rows": 0}
@@ -81,6 +81,7 @@ def reply(ask, settings):
     agent.call("session/set_config_option", sessionId=agent.session, configId=offers["id"], value=model[0])
   new = [f"#{who}\n{text}" for who, text in history[known["rows"]:] if not FURB.match(who) or not known["rows"] and who[:9] == "program r"]
   agent.deaf = False
+  say(waits="")  # before what costs
   ended = agent.call("session/prompt", sessionId=agent.session, prompt=[{"type": "text", "text": "\n\n".join([*new, f"(People read you by furb, and of this turn your last message alone{owed and ', as the answer to ' + owed}. Where that has a type, write the value alone.)"])}])
   if ended.get("stopReason") != "end_turn" or not agent.last.strip(): raise OSError(f"it stopped before its answer: {ended.get('stopReason')}")
   place.parent.mkdir(parents=True, exist_ok=True)
@@ -92,8 +93,8 @@ def reply(ask, settings):
 
 if sys.argv[1:] == ["models"]:
   own = json.load(sys.stdin)["settings"].get("agents", {})
-  there = lambda name, words: shutil.which(name) if words[0] == "npx" else shutil.which(os.path.expanduser(words[0]))
-  say(models={f"acp/{name}": {"efforts": [], "reads": None, "by": name, "why": None} for name, command in {**AGENTS, **own}.items() if there(name, shlex.split(command))})
+  there = lambda name, words: shutil.which(name) if words[0] == "npx" and name not in own else shutil.which(os.path.expanduser(words[0]))
+  say(models={f"acp/{name}": {"model": "another agent on this machine, with its own tools", "by": name} for name, command in {**AGENTS, **own}.items() if there(name, shlex.split(command))})
 elif sys.argv[1:]: say(done="that agent signs in by its own program")
 else:
   with open("ask.json") as file: ask = json.load(file)
