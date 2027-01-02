@@ -2,6 +2,8 @@
 
 Lets you use furb inside Zed and other editors. It speaks the Agent Client Protocol, and also lets another coding agent answer in furb, such as Codex.
 
+<img src="window.webp" width="760" alt="The list that /model acp/ opens: Claude, Codex, Gemini and OpenCode, each with its own tools.">
+
 It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
 ```
